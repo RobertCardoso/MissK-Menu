@@ -67,3 +67,7 @@ Cada pedido enviado vira uma linha na planilha, com número do pedido, data da f
 8. Suba o `app.js` atualizado no GitHub.
 
 O pedido é salvo quando o cliente toca em WhatsApp, mensagem de texto, Copy order ou Instagram, uma vez só por pedido. Se ele voltar e mudar alguma coisa, o pedido ganha um número novo e entra como uma linha nova. O número do pedido (ex.: `MK-4F7K2A`) aparece também na mensagem, então dá para achar o pedido na planilha.
+
+## Cartão do link (WhatsApp, Instagram, iMessage)
+
+Quando você manda o link, aparece um cartão com a logo e "Order online". A imagem é `assets/share.jpg`. Se você mudar o endereço do site (por exemplo para Netlify ou um domínio próprio), troque o endereço nas linhas `og:url` e `og:image` do `index.html`.
