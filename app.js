@@ -48,7 +48,8 @@ const CUPS = [
   { name: 'Brown with Gold Top', hex: '#5A3A28', top: '#D4AF37' },
   { name: 'Black', hex: '#1E1A1A' },
 ];
-const MAX_WRAP_COLORS = 2;
+// Petal wrappers: one color per 50 brigadeiros
+const maxWraps = () => state.qty / 50;
 // Cups come in packs of 100: one cup color per 100 brigadeiros
 const maxCups = () => state.qty / 100;
 // ===================================================
@@ -112,6 +113,7 @@ function setQty(q) {
     if (!state.picks[f]) delete state.picks[f];
   }
   state.cups = state.cups.slice(0, maxCups());
+  state.wraps = state.wraps.slice(0, maxWraps());
   renderQty();
 }
 $('qMinus').addEventListener('click', () => setQty(state.qty - CONFIG.step));
@@ -177,7 +179,7 @@ function renderWraps() {
   $('wrapSw').innerHTML = WRAP_GROUPS.map((g) => `<p class="sw-g">${esc(g.group)}</p>` +
     g.colors.map((c) => { const i = k++; return `<button type="button" data-k="wraps" data-i="${i}" aria-pressed="${state.wraps.includes(c.name)}"><i style="background:${swatchBg(c)}"></i>${esc(c.name)}</button>`; }).join('')).join('');
   $('cupSw').innerHTML = sw(CUPS, 'cups');
-  $('wSel').textContent = `· ${state.wraps.length}/${MAX_WRAP_COLORS}`;
+  $('wSel').textContent = `· ${state.wraps.length}/${maxWraps()} (1 color per 50)`;
   $('cSel').textContent = `· ${state.cups.length}/${maxCups()} (1 color per 100)`;
   const W = state.wraps.length ? state.wraps : ['White'], C = state.cups.length ? state.cups : ['White'];
   const n = Math.max(W.length, C.length);
@@ -188,7 +190,7 @@ document.querySelector('[data-step="3"]').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-k]'); if (!b) return;
   const key = b.dataset.k, name = (key === 'wraps' ? WRAPPERS : CUPS)[+b.dataset.i].name, arr = state[key];
   if (arr.includes(name)) arr.splice(arr.indexOf(name), 1);
-  else { if (arr.length >= (key === 'cups' ? maxCups() : MAX_WRAP_COLORS)) arr.shift(); arr.push(name); }
+  else { if (arr.length >= (key === 'cups' ? maxCups() : maxWraps())) arr.shift(); arr.push(name); }
   $('err').textContent = '';
   renderWraps();
 });

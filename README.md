@@ -5,7 +5,7 @@ Site de pedidos online da Miss K Sweets (brigadeiros gourmet). O cliente faz o p
 1. **Details**: nome, telefone, data, horário, tema/cores da festa, entrega ou retirada (e o endereço, se for entrega) e pagamento (Zelle ou dinheiro).
 2. **Quantity**: vendido de 100 em 100.
 3. **Flavors**: cada 50 brigadeiros podem ser de um sabor. 100 dão até 2 sabores (50/50), 200 até 4 sabores, e assim por diante.
-4. **Wrappers**: o cliente escolhe até 2 cores para a forminha de pétalas e 1 cor de forminha de papel a cada 100 brigadeiros (as forminhas vêm em pacotes de 100). A prévia acompanha a tela enquanto ele rola.
+4. **Wrappers**: o cliente escolhe 1 cor de forminha de pétalas a cada 50 brigadeiros e 1 cor de forminha de papel a cada 100 brigadeiros (as forminhas vêm em pacotes de 100). A prévia acompanha a tela enquanto ele rola.
 5. **Review**: o cliente confere e envia o pedido pelo WhatsApp (botão principal), por SMS, ou copia e manda no Instagram.
 
 O pedido chega no mesmo formato do invoice:
