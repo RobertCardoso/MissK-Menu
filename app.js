@@ -206,6 +206,15 @@ function renderWraps() {
   $('pv').innerHTML = `<p class="pv-t">${many ? `Box ${ab + 1}` : 'Your box'}</p>`
     + unitSVG(findW(bx.p0), findC(bx.c)) + unitSVG(findW(bx.p1), findC(bx.c));
 }
+// Bring the selected box just below the sticky preview, and flash it so the change is obvious
+function focusBox() {
+  requestAnimationFrame(() => {
+    const box = document.querySelector('.box.on'); if (!box) return;
+    const gap = $('pv').offsetHeight + 24;
+    window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY - gap, behavior: 'smooth' });
+    box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+  });
+}
 document.querySelector('[data-step="3"]').addEventListener('click', (e) => {
   const slot = e.target.closest('button[data-s]');
   if (slot) { state.slot = { b: +slot.dataset.b, k: slot.dataset.s }; renderWraps(); return; }
@@ -215,7 +224,7 @@ document.querySelector('[data-step="3"]').addEventListener('click', (e) => {
     const b = +box.dataset.box;
     state.slot = { b, k: SLOT_ORDER.find((k) => !state.wbox[b][k]) || 'p0' };
     renderWraps();
-    document.querySelector('.box.on').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    focusBox();
     return;
   }
   if (e.target.closest('#copyAll')) {
@@ -233,7 +242,7 @@ document.querySelector('[data-step="3"]').addEventListener('click', (e) => {
   $('err').textContent = '';
   const moved = state.slot.b !== ab;
   renderWraps();
-  if (moved) document.querySelector('.box.on').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (moved) focusBox();
 });
 
 const boxColorLines = () => state.wbox.map((bx, i) => {

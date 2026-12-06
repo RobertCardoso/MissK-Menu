@@ -98,7 +98,7 @@ legend{padding:0;margin-bottom:6px}
 .f.other{margin-top:14px}
 .btn.wa{background:#1FAF5A;border-color:#1FAF5A;gap:10px}
 .pv-t{width:100%;margin:0;text-align:center;font-weight:600;font-size:14px;color:var(--rose)}
-.box{scroll-margin-top:170px;border:2px solid #F0D6E1;border-radius:16px;padding:10px 12px 12px;margin-top:12px}
+.box{border:2px solid #F0D6E1;border-radius:16px;padding:10px 12px 12px;margin-top:12px}
 .box.on{border-color:var(--rose)}
 .box-t{display:block;width:100%;text-align:left;margin:0 0 8px;padding:4px 0;border:0;background:none;font-weight:600;font-size:15px;cursor:pointer;min-height:32px}
 .box:not(.on){cursor:pointer;opacity:.85}
@@ -113,3 +113,5 @@ legend{padding:0;margin-bottom:6px}
 .slot.empty i{border:2px dashed #D9B8C6;box-shadow:none}
 .btn.small{min-height:44px;font-size:15px;width:100%;margin-top:10px}
 .box .sw-t{margin:14px 0 6px;font-size:15px}
+@keyframes flash{0%{box-shadow:0 0 0 6px #F2318B66}100%{box-shadow:0 0 0 0 #F2318B00}}
+.box.flash{animation:flash .9s ease-out}
