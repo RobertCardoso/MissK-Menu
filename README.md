@@ -72,3 +72,7 @@ O pedido é salvo quando o cliente toca em WhatsApp, mensagem de texto, Copy ord
 ## Cartão do link (WhatsApp, Instagram, iMessage)
 
 Quando você manda o link, aparece um cartão com a logo e "Order online". A imagem é `assets/share.jpg`. Se você mudar o endereço do site (por exemplo para Netlify ou um domínio próprio), troque o endereço nas linhas `og:url` e `og:image` do `index.html`.
+
+## Depois de mudar o `app.js` ou o `styles.css`
+
+No `index.html`, troque o número depois de `?v=` nas linhas do `styles.css` e do `app.js` (por exemplo `?v=20261207`). Assim o celular dos clientes baixa a versão nova na hora, em vez de usar a antiga guardada.
