@@ -100,7 +100,10 @@ legend{padding:0;margin-bottom:6px}
 .pv-t{width:100%;margin:0;text-align:center;font-weight:600;font-size:14px;color:var(--rose)}
 .box{scroll-margin-top:170px;border:2px solid #F0D6E1;border-radius:16px;padding:10px 12px 12px;margin-top:12px}
 .box.on{border-color:var(--rose)}
-.box-t{margin:0 0 8px;font-weight:600;font-size:15px}
+.box-t{display:block;width:100%;text-align:left;margin:0 0 8px;padding:4px 0;border:0;background:none;font-weight:600;font-size:15px;cursor:pointer;min-height:32px}
+.box:not(.on){cursor:pointer;opacity:.85}
+.box:not(.on):hover{border-color:#D9A3B8;opacity:1}
+.box.on{background:#FFFBFD}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .slot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid #F0D6E1;border-radius:12px;background:#fff;cursor:pointer;font-size:12px;line-height:1.2;min-height:44px;text-align:center}
 .slot b{display:block;font-size:13px;font-weight:600;overflow-wrap:anywhere}

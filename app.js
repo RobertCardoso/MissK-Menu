@@ -198,8 +198,8 @@ function renderWraps() {
   const palette = `<h3 class="sw-t">${isCup ? 'Cup color' : `Petal color for the ${ak === 'p0' ? 'first' : 'second'} 50`}</h3>
     <div class="sw" id="pal">${isCup ? CUPS.map(sw).join('')
       : WRAP_GROUPS.map((g) => `<p class="sw-g">${esc(g.group)}</p>` + g.colors.map((c) => sw(c, k++)).join('')).join('')}</div>`;
-  $('boxes').innerHTML = state.wbox.map((bx, b) => `<div class="box${b === ab ? ' on' : ''}">
-    <p class="box-t">${many ? `Box ${b + 1} · ` : ''}100 brigadeiros</p>
+  $('boxes').innerHTML = state.wbox.map((bx, b) => `<div class="box${b === ab ? ' on' : ''}" data-box="${b}">
+    <button type="button" class="box-t" data-box="${b}" aria-pressed="${b === ab}">${many ? `Box ${b + 1} · ` : ''}100 brigadeiros</button>
     <div class="slots">${SLOT_ORDER.map((s) => slotBtn(b, s)).join('')}</div>${b === ab ? palette : ''}</div>`).join('')
     + (many ? `<button type="button" class="btn ghost small" id="copyAll">Use Box 1 colors for all boxes</button>` : '');
   const bx = state.wbox[ab];
@@ -209,6 +209,15 @@ function renderWraps() {
 document.querySelector('[data-step="3"]').addEventListener('click', (e) => {
   const slot = e.target.closest('button[data-s]');
   if (slot) { state.slot = { b: +slot.dataset.b, k: slot.dataset.s }; renderWraps(); return; }
+  // tapping anywhere on another box selects it: preview + palette jump to that box
+  const box = e.target.closest('[data-box]');
+  if (box && !e.target.closest('#pal') && +box.dataset.box !== state.slot.b) {
+    const b = +box.dataset.box;
+    state.slot = { b, k: SLOT_ORDER.find((k) => !state.wbox[b][k]) || 'p0' };
+    renderWraps();
+    document.querySelector('.box.on').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
   if (e.target.closest('#copyAll')) {
     const f = state.wbox[0];
     state.wbox = state.wbox.map(() => ({ ...f }));
