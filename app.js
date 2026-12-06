@@ -48,10 +48,6 @@ const CUPS = [
   { name: 'Brown with Gold Top', hex: '#5A3A28', top: '#D4AF37' },
   { name: 'Black', hex: '#1E1A1A' },
 ];
-// Petal wrappers: one color per 50 brigadeiros
-const maxWraps = () => state.qty / 50;
-// Cups come in packs of 100: one cup color per 100 brigadeiros
-const maxCups = () => state.qty / 100;
 // ===================================================
 
 const $ = (id) => document.getElementById(id);
@@ -74,7 +70,7 @@ const boxLabel = (b) => [...new Set(b.flavors)].map((f) => b.flavors.length > 1 
 const subtotal = () => boxes().reduce((t, b) => t + b.price, 0);
 const total = () => subtotal() + (delivery() === 'delivery' ? CONFIG.deliveryFee : 0);
 
-const state = { step: 0, qty: CONFIG.step, picks: {}, wraps: [], cups: [] }; // picks: flavor -> number of blocks
+const state = { step: 0, qty: CONFIG.step, picks: {}, wbox: [], slot: { b: 0, k: 'p0' } }; // picks: flavor -> number of blocks
 const sections = [...document.querySelectorAll('.step')];
 const stepDots = [...document.querySelectorAll('#steps li')];
 
@@ -112,8 +108,6 @@ function setQty(q) {
     while (over > 0 && state.picks[f] > 0) { state.picks[f]--; over--; }
     if (!state.picks[f]) delete state.picks[f];
   }
-  state.cups = state.cups.slice(0, maxCups());
-  state.wraps = state.wraps.slice(0, maxWraps());
   renderQty();
 }
 $('qMinus').addEventListener('click', () => setQty(state.qty - CONFIG.step));
@@ -173,35 +167,78 @@ function unitSVG(w, c) {
     <circle cx="50" cy="50" r="18.5" fill="url(#bg)"/>${SPRINKLES}
     <ellipse cx="43" cy="42" rx="7" ry="4.5" fill="#fff" opacity=".14" transform="rotate(-35 43 42)"/></svg>`;
 }
+// Each box of 100 = 2 petal wrapper colors (50 + 50) and 1 cup color.
+const EMPTY = { name: '', hex: '#F1E6EC' };
+const SLOT_ORDER = ['p0', 'p1', 'c'];
+const findW = (n) => WRAPPERS.find((x) => x.name === n) || EMPTY;
+const findC = (n) => CUPS.find((x) => x.name === n) || EMPTY;
+function syncBoxes() {
+  const n = state.qty / 100;
+  while (state.wbox.length < n) state.wbox.push({ p0: '', p1: '', c: '' });
+  state.wbox.length = n;
+  if (state.slot.b >= n) state.slot = { b: 0, k: 'p0' };
+}
+function nextEmpty() {
+  for (let b = 0; b < state.wbox.length; b++) for (const k of SLOT_ORDER) if (!state.wbox[b][k]) return { b, k };
+  return null;
+}
+function slotBtn(b, k) {
+  const v = state.wbox[b][k], col = k === 'c' ? findC(v) : findW(v);
+  const on = state.slot.b === b && state.slot.k === k;
+  const label = k === 'c' ? 'Cup (100)' : 'Petals (50)';
+  return `<button type="button" class="slot${on ? ' on' : ''}${v ? '' : ' empty'}" data-b="${b}" data-s="${k}" aria-pressed="${on}">
+    <i style="background:${v ? (k === 'c' ? swatchBg(col) : col.hex) : 'none'}"></i><span>${label}<b>${esc(v || 'Choose')}</b></span></button>`;
+}
 function renderWraps() {
-  const sw = (list, key) => list.map((c, i) => `<button type="button" data-k="${key}" data-i="${i}" aria-pressed="${state[key].includes(c.name)}"><i style="background:${swatchBg(c)}"></i>${esc(c.name)}</button>`).join('');
+  syncBoxes();
+  const { b: ab, k: ak } = state.slot, isCup = ak === 'c', many = state.wbox.length > 1;
+  const cur = state.wbox[ab][ak];
+  const sw = (c, i) => `<button type="button" data-i="${i}" aria-pressed="${c.name === cur}"><i style="background:${swatchBg(c)}"></i>${esc(c.name)}</button>`;
   let k = 0;
-  $('wrapSw').innerHTML = WRAP_GROUPS.map((g) => `<p class="sw-g">${esc(g.group)}</p>` +
-    g.colors.map((c) => { const i = k++; return `<button type="button" data-k="wraps" data-i="${i}" aria-pressed="${state.wraps.includes(c.name)}"><i style="background:${swatchBg(c)}"></i>${esc(c.name)}</button>`; }).join('')).join('');
-  $('cupSw').innerHTML = sw(CUPS, 'cups');
-  $('wSel').textContent = `· ${state.wraps.length}/${maxWraps()} (1 color per 50)`;
-  $('cSel').textContent = `· ${state.cups.length}/${maxCups()} (1 color per 100)`;
-  const W = state.wraps.length ? state.wraps : ['White'], C = state.cups.length ? state.cups : ['White'];
-  const n = Math.max(W.length, C.length);
-  $('pv').innerHTML = Array.from({ length: n }, (_, i) =>
-    unitSVG(WRAPPERS.find((x) => x.name === W[i % W.length]), CUPS.find((x) => x.name === C[i % C.length]))).join('');
+  const palette = `<h3 class="sw-t">${isCup ? 'Cup color' : `Petal color for the ${ak === 'p0' ? 'first' : 'second'} 50`}</h3>
+    <div class="sw" id="pal">${isCup ? CUPS.map(sw).join('')
+      : WRAP_GROUPS.map((g) => `<p class="sw-g">${esc(g.group)}</p>` + g.colors.map((c) => sw(c, k++)).join('')).join('')}</div>`;
+  $('boxes').innerHTML = state.wbox.map((bx, b) => `<div class="box${b === ab ? ' on' : ''}">
+    <p class="box-t">${many ? `Box ${b + 1} · ` : ''}100 brigadeiros</p>
+    <div class="slots">${SLOT_ORDER.map((s) => slotBtn(b, s)).join('')}</div>${b === ab ? palette : ''}</div>`).join('')
+    + (many ? `<button type="button" class="btn ghost small" id="copyAll">Use Box 1 colors for all boxes</button>` : '');
+  const bx = state.wbox[ab];
+  $('pv').innerHTML = `<p class="pv-t">${many ? `Box ${ab + 1}` : 'Your box'}</p>`
+    + unitSVG(findW(bx.p0), findC(bx.c)) + unitSVG(findW(bx.p1), findC(bx.c));
 }
 document.querySelector('[data-step="3"]').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-k]'); if (!b) return;
-  const key = b.dataset.k, name = (key === 'wraps' ? WRAPPERS : CUPS)[+b.dataset.i].name, arr = state[key];
-  if (arr.includes(name)) arr.splice(arr.indexOf(name), 1);
-  else { if (arr.length >= (key === 'cups' ? maxCups() : maxWraps())) arr.shift(); arr.push(name); }
+  const slot = e.target.closest('button[data-s]');
+  if (slot) { state.slot = { b: +slot.dataset.b, k: slot.dataset.s }; renderWraps(); return; }
+  if (e.target.closest('#copyAll')) {
+    const f = state.wbox[0];
+    state.wbox = state.wbox.map(() => ({ ...f }));
+    state.slot = nextEmpty() || state.slot; renderWraps(); return;
+  }
+  const b = e.target.closest('#pal button[data-i]'); if (!b) return;
+  const { b: ab, k: ak } = state.slot;
+  state.wbox[ab][ak] = (ak === 'c' ? CUPS : WRAPPERS)[+b.dataset.i].name;
+  // move on: the second 50 of a box, then its cup, then the next empty spot
+  const after = SLOT_ORDER.indexOf(ak) + 1;
+  if (after < SLOT_ORDER.length && !state.wbox[ab][SLOT_ORDER[after]]) state.slot = { b: ab, k: SLOT_ORDER[after] };
+  else state.slot = nextEmpty() || state.slot;
   $('err').textContent = '';
+  const moved = state.slot.b !== ab;
   renderWraps();
+  if (moved) document.querySelector('.box.on').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
-const wrapText = () => [state.wraps.join(' + '), $('wrapOther').value.trim() && `Other: ${$('wrapOther').value.trim()}`].filter(Boolean).join(' · ');
+const boxColorLines = () => state.wbox.map((bx, i) => {
+  const pet = bx.p0 === bx.p1 ? `${bx.p0} (all 100)` : `${bx.p0} + ${bx.p1} (50/50)`;
+  return `${state.wbox.length > 1 ? `Box ${i + 1}: ` : ''}petals ${pet}, cup ${bx.c}`;
+});
+const otherColor = () => $('wrapOther').value.trim();
+const wrapText = () => boxColorLines().join(' | ') + (otherColor() ? ` · Note: ${otherColor()}` : '');
 
 // ---- step 5: review + order text
 // Order number: changes whenever the order details change, so each version is its own record
 let lastKey = '', curId = '', savedId = '';
 function orderId() {
-  const key = JSON.stringify([state.qty, state.picks, state.wraps, state.cups, ...['name', 'phone', 'date', 'time', 'theme', 'address', 'wrapOther'].map((id) => $(id).value), delivery(), payment()]);
+  const key = JSON.stringify([state.qty, state.picks, state.wbox, ...['name', 'phone', 'date', 'time', 'theme', 'address', 'wrapOther'].map((id) => $(id).value), delivery(), payment()]);
   if (key !== lastKey) { lastKey = key; curId = 'MK-' + Date.now().toString(36).toUpperCase().slice(-6); }
   return curId;
 }
@@ -216,7 +253,8 @@ function saveOrder() {
     delivery: del ? 'Delivery' : 'Pick up', address: del ? $('address').value.trim() : '',
     quantity: state.qty, flavors: orderLines().join(', '),
     boxes: boxes().map((b, i) => `Box ${i + 1}: ${boxLabel(b)} (${money(b.price)})`).join(' | '),
-    wrapper: wrapText(), cups: state.cups.join(' + '), theme: $('theme').value.trim(),
+    wrapper: boxColorLines().map((l) => l.split(', cup ')[0]).join(' | ') + (otherColor() ? ` · Note: ${otherColor()}` : ''),
+    cups: state.wbox.map((b) => b.c).join(' + '), theme: $('theme').value.trim(),
     payment: payment(),
     subtotal: subtotal(), deliveryFee: del ? CONFIG.deliveryFee : 0, total: total(),
   };
@@ -239,8 +277,9 @@ function orderText() {
     `Phone: ${$('phone').value.trim()}`,
     `Order: ${state.qty} brigadeiros — ${orderLines().join(', ')}`,
     ...boxes().map((b, i) => `Box ${i + 1}: ${boxLabel(b)} — ${money(b.price)}`),
-    `Petal wrapper: ${wrapText()}`,
-    `Brigadeiro cup: ${state.cups.join(' + ')}`,
+    'Wrappers & cups:',
+    ...boxColorLines().map((l) => `  ${l}`),
+    otherColor() ? `Color note: ${otherColor()}` : null,
     `Date: ${niceDate($('date').value)}`,
     del ? `Address: ${$('address').value.trim()}` : null,
     `Time: ${niceTime($('time').value)}`,
@@ -258,8 +297,7 @@ function renderReview() {
     ['Phone', esc($('phone').value.trim())],
     ['Order', `${state.qty} brigadeiros<ul>${orderLines().map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`],
     ['Boxes', `<ul>${boxes().map((b, i) => `<li>Box ${i + 1}: ${esc(boxLabel(b))} · ${money(b.price)}</li>`).join('')}</ul>`],
-    ['Wrapper', esc(wrapText())],
-    ['Cup', esc(state.cups.join(' + '))],
+    ['Colors', `<ul>${boxColorLines().map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${otherColor() ? `<small>Note: ${esc(otherColor())}</small>` : ''}`],
     ['Date', esc(niceDate($('date').value))],
     ['Time', esc(niceTime($('time').value))],
     ['Theme', esc($('theme').value.trim() || '—')],
@@ -290,7 +328,7 @@ function validate(step) {
     if ($('date').value < $('date').min) { $('date').classList.add('bad'); return 'Please choose a future date.'; }
   }
   if (step === 2 && used() < blocks()) return `Please choose flavors for all ${state.qty} brigadeiros.`;
-  if (step === 3 && ((!state.wraps.length && !$('wrapOther').value.trim()) || !state.cups.length)) return 'Please pick a color for the petal wrapper and for the cup.';
+  if (step === 3 && nextEmpty()) { state.slot = nextEmpty(); renderWraps(); return 'Please choose every color (the highlighted spot is still empty).'; }
   return '';
 }
 

@@ -5,7 +5,7 @@ Site de pedidos online da Miss K Sweets (brigadeiros gourmet). O cliente faz o p
 1. **Details**: nome, telefone, data, horário, tema/cores da festa, entrega ou retirada (e o endereço, se for entrega) e pagamento (Zelle ou dinheiro).
 2. **Quantity**: vendido de 100 em 100.
 3. **Flavors**: cada 50 brigadeiros podem ser de um sabor. 100 dão até 2 sabores (50/50), 200 até 4 sabores, e assim por diante.
-4. **Wrappers**: o cliente escolhe 1 cor de forminha de pétalas a cada 50 brigadeiros e 1 cor de forminha de papel a cada 100 brigadeiros (as forminhas vêm em pacotes de 100). A prévia acompanha a tela enquanto ele rola.
+4. **Wrappers**: para cada cento, o cliente escolhe 2 cores de forminha de pétalas (50 + 50, ou a mesma cor nos 100) e 1 cor de forminha de papel. Com mais de um cento, um botão copia as cores do primeiro para os outros. A prévia mostra o cento escolhido e acompanha a tela enquanto ele rola.
 5. **Review**: o cliente confere e envia o pedido pelo WhatsApp (botão principal), por SMS, ou copia e manda no Instagram.
 
 O pedido chega no mesmo formato do invoice:
@@ -16,8 +16,9 @@ Phone: (512) 555-0123
 Order: 200 brigadeiros — 50 Original, 50 Dark, 50 Nido with Nutella, 50 Ferrero Rocher
 Box 1: Ferrero Rocher + Nido with Nutella — $115
 Box 2: Original + Dark — $95
-Petal wrapper: Bright Pink + Lilac
-Brigadeiro cup: Light Pink + White
+Wrappers & cups:
+  Box 1: petals Bright Pink + Lilac (50/50), cup Light Pink
+  Box 2: petals White (all 100), cup White
 Date: Friday, December 11, 2026
 Address: ...
 Time: 3:00 PM
